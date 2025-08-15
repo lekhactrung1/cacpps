@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Giải Bài Tập – Các Phương Pháp Số</title>
+  <!-- Chart.js & Math.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@11.11.0/lib/browser/math.js"></script>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-weak: #e2e8f0;
+      --ring: rgba(37, 99, 235, .25);
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    .dark {
+      --bg: #0b1020;
+      --card: #0f172a;
+      --text: #e2e8f0;
+      --muted: #9aa6b2;
+      --primary: #60a5fa;
+      --primary-weak: #1e293b;
+      --ring: rgba(96, 165, 250, .25);
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; padding: 24px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg); color: var(--text);
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), #9333ea); box-shadow: 0 10px 20px var(--ring); }
+
+    .title { font-weight: 800; letter-spacing: .2px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .toolbar { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--primary-weak);
+      background: var(--card); color: var(--text); cursor: pointer;
+      transition: .2s ease; font-weight: 600;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--ring); }
+    .btn.primary { background: var(--primary); color: white; border-color: transparent; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 10px 14px; border-radius: 999px; border: 1px solid var(--primary-weak);
+      background: var(--card); cursor: pointer; color: var(--muted); font-weight: 700; transition: .2s;
+    }
+    .tab-btn.active { color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 4px var(--ring); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; align-items: start;
+    }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+    @media (max-width: 900px) {
+      .col-4, .col-6, .col-8 { grid-column: span 12; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--primary-weak); border-radius: 16px; padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+      transition: .25s ease; position: relative; overflow: hidden;
+    }
+    .card:hover { box-shadow: 0 16px 40px rgba(0,0,0,.10); }
+    .card h3 { margin: 0 0 12px 0; }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--primary-weak);
+      background: var(--card); color: var(--text); outline: none; transition: .2s;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 4px var(--ring); border-color: var(--primary); }
+    textarea { min-height: 120px; resize: vertical; }
+
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .result { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: transparent; border-left: 3px solid var(--primary-weak); padding-left: 10px; }
+
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > * { flex: 1; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .fade { animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px);} to { opacity: 1; transform: none; } }
+
+    /* tab panels */
+    .panel { display: none; }
+    .panel.active { display: block; animation: fade .25s ease; }
+
+    canvas { max-width: 100%; border-radius: 12px; border: 1px dashed var(--primary-weak); background: rgba(2,6,23,.03); }
+
+    .badge { font-size: 12px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--primary-weak); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="title">Công cụ Phương Pháp Số</div>
+          <div class="muted">Giải bài tập – trực quan – một file duy nhất</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="themeToggle" class="btn" aria-label="Đổi giao diện">🌓 Chế độ tối</button>
+        <button id="clearHistory" class="btn" title="Xoá toàn bộ lịch sử">🧹 Xoá lịch sử</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Chọn nhóm chức năng">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-target="tab-phi-tuyen">Phi tuyến</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="tab-he-phuong-trinh">Hệ phương trình</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="tab-noi-suy">Nội suy</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="tab-lich-su">Lịch sử</button>
+    </nav>
+
+    <!-- PHI TUYEN -->
+    <section id="tab-phi-tuyen" class="panel active" role="tabpanel">
+      <div class="grid">
+        <div class="card col-6">
+          <h3>Tìm nghiệm – Bisection</h3>
+          <label>Hàm f(x)</label>
+          <input id="f-bis" value="x^3 - x - 2" />
+          <div class="row">
+            <div>
+              <label>a</label>
+              <input id="a-bis" type="number" value="1" />
+            </div>
+            <div>
+              <label>b</label>
+              <input id="b-bis" type="number" value="2" />
+            </div>
+            <div>
+              <label>ε (sai số)</label>
+              <input id="tol-bis" type="number" step="0.000001" value="0.0001" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="run-bis">Chạy</button>
+            <span class="badge">f(a)·f(b) phải trái dấu</span>
+          </div>
+          <div id="out-bis" class="result fade" style="margin-top:12px"></div>
+        </div>
+        <div class="card col-6">
+          <h3>Đồ thị f(x)</h3>
+          <canvas id="chart-bis" height="260"></canvas>
+        </div>
+
+        <div class="card col-6">
+          <h3>Tìm nghiệm – Newton</h3>
+          <label>Hàm f(x)</label>
+          <input id="f-new" value="x^3 - x - 2" />
+          <label>f'(x) (để trống để tự tính)</label>
+          <input id="df-new" value="" placeholder="Nếu để trống, hệ thống sẽ tự đạo hàm" />
+          <div class="row">
+            <div>
+              <label>x₀</label>
+              <input id="x0-new" type="number" value="1.5" />
+            </div>
+            <div>
+              <label>ε</label>
+              <input id="tol-new" type="number" step="0.000001" value="0.0001" />
+            </div>
+            <div>
+              <label>Iter tối đa</label>
+              <input id="it-new" type="number" value="50" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="run-new">Chạy</button>
+          </div>
+          <div id="out-new" class="result fade" style="margin-top:12px"></div>
+        </div>
+        <div class="card col-6">
+          <h3>Đồ thị f(x)</h3>
+          <canvas id="chart-new" height="260"></canvas>
+        </div>
+
+        <div class="card col-6">
+          <h3>Tìm nghiệm – Secant (Dây cung)</h3>
+          <label>Hàm f(x)</label>
+          <input id="f-sec" value="x^3 - x - 2" />
+          <div class="row">
+            <div>
+              <label>x₀</label>
+              <input id="x0-sec" type="number" value="1" />
+            </div>
+            <div>
+              <label>x₁</label>
+              <input id="x1-sec" type="number" value="2" />
+            </div>
+            <div>
+              <label>ε</label>
+              <input id="tol-sec" type="number" step="0.000001" value="0.0001" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="run-sec">Chạy</button>
+          </div>
+          <div id="out-sec" class="result fade" style="margin-top:12px"></div>
+        </div>
+        <div class="card col-6">
+          <h3>Đồ thị f(x)</h3>
+          <canvas id="chart-sec" height="260"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- HE PHUONG TRINH -->
+    <section id="tab-he-phuong-trinh" class="panel" role="tabpanel">
+      <div class="grid">
+        <div class="card col-6">
+          <h3>Khử Gauss (pivot một phần)</h3>
+          <label>Ma trận A (mỗi hàng xuống dòng; cách phần tử bằng khoảng trắng hoặc dấu phẩy)</label>
+          <textarea id="A-gauss">2 1 -1
+-3 -1 2
+-2 1 2</textarea>
+          <label>Vector b (mỗi phần tử 1 dòng)</label>
+          <textarea id="b-gauss">8
+-11
+-3</textarea>
+          <div class="actions">
+            <button class="btn" id="rand-gauss">Ngẫu nhiên 3×3</button>
+            <button class="btn primary" id="run-gauss">Giải</button>
+          </div>
+          <div id="out-gauss" class="result fade" style="margin-top:12px"></div>
+        </div>
+        <div class="card col-6">
+          <h3>Jacobi</h3>
+          <label>Ma trận A</label>
+          <textarea id="A-jacobi">10 -1 2 0
+-1 11 -1 3
+2 -1 10 -1
+0 3 -1 8</textarea>
+          <label>Vector b</label>
+          <textarea id="b-jacobi">6
+25
+-11
+15</textarea>
+          <div class="row">
+            <div>
+              <label>ε</label>
+              <input id="tol-jacobi" type="number" step="0.000001" value="0.0001" />
+            </div>
+            <div>
+              <label>Iter tối đa</label>
+              <input id="it-jacobi" type="number" value="100" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="rand-jacobi">Ngẫu nhiên 4×4 chéo trội</button>
+            <button class="btn primary" id="run-jacobi">Giải</button>
+          </div>
+          <div id="out-jacobi" class="result fade" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOI SUY -->
+    <section id="tab-noi-suy" class="panel" role="tabpanel">
+      <div class="grid">
+        <div class="card col-6">
+          <h3>Nội suy Lagrange</h3>
+          <label>Các điểm (mỗi dòng: x,y)</label>
+          <textarea id="pts-lag">0, 0
+1, 1
+2, 0</textarea>
+          <div class="row">
+            <div>
+              <label>x cần tính</label>
+              <input id="xq-lag" type="number" value="1.5" />
+            </div>
+            <div>
+              <label>Số mẫu đồ thị</label>
+              <input id="samples-lag" type="number" value="200" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="run-lag">Tính & Vẽ</button>
+          </div>
+          <div id="out-lag" class="result fade" style="margin-top:12px"></div>
+        </div>
+        <div class="card col-6">
+          <h3>Đồ thị nội suy</h3>
+          <canvas id="chart-lag" height="300"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- LICH SU -->
+    <section id="tab-lich-su" class="panel" role="tabpanel">
+      <div class="card col-12">
+        <h3>Lịch sử tính toán</h3>
+        <div id="history" class="result"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Helper ----------
+    const $ = (id) => document.getElementById(id);
+    const fmt = (x, d=10) => (typeof x === 'number' && isFinite(x)) ? x.toFixed(d) : String(x);
+    const escapeHtml = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+
+    // Theme toggle
+    (() => {
+      const saved = localStorage.getItem('ppso-theme');
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+      $('themeToggle').onclick = () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('ppso-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      };
+    })();
+
+    // Tabs
+    (() => {
+      const btns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+      btns.forEach(b => b.addEventListener('click', () => {
+        btns.forEach(x => x.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        b.classList.add('active');
+        $(b.dataset.target).classList.add('active');
+      }));
+    })();
+
+    // Chart cache
+    const charts = {};
+    const ensureChart = (id, config) => {
+      if (charts[id]) charts[id].destroy();
+      const ctx = $(id);
+      if (!ctx) return null;
+      charts[id] = new Chart(ctx, config);
+      return charts[id];
+    };
+
+    // Compile function once
+    const compileFunc = (expr) => {
+      const node = math.parse(expr);
+      const code = node.compile();
+      return (x) => code.evaluate({ x });
+    };
+
+    // Save to history safely
+    const pushHistory = (type, title, detail) => {
+      const item = { time: new Date().toLocaleString(), type, title, detail };
+      const arr = JSON.parse(localStorage.getItem('ppso-history')||'[]');
+      arr.unshift(item);
+      localStorage.setItem('ppso-history', JSON.stringify(arr));
+      renderHistory();
+    };
+    const renderHistory = () => {
+      const box = $('history');
+      const arr = JSON.parse(localStorage.getItem('ppso-history')||'[]');
+      if (!arr.length) { box.textContent = 'Chưa có lịch sử.'; return; }
+      box.innerHTML = '';
+      arr.forEach((it, idx) => {
+        const wrap = document.createElement('div');
+        wrap.style.marginBottom = '10px';
+        wrap.innerHTML = `<div class="badge">${escapeHtml(it.time)} • ${escapeHtml(it.type)}</div>\n\n` +
+          `<strong>${escapeHtml(it.title)}</strong>\n\n` +
+          `<div>${escapeHtml(it.detail)}</div>`;
+        box.appendChild(wrap);
+      });
+    };
+    $('clearHistory').onclick = () => { localStorage.removeItem('ppso-history'); renderHistory(); };
+
+    // ---------- Phi tuyến ----------
+    $('run-bis').onclick = () => {
+      try {
+        const f = compileFunc($('f-bis').value);
+        let a = parseFloat($('a-bis').value), b = parseFloat($('b-bis').value);
+        const tol = parseFloat($('tol-bis').value);
+        const fa = f(a), fb = f(b);
+        if (!isFinite(fa) || !isFinite(fb)) throw new Error('Giá trị f(a) hoặc f(b) không hợp lệ.');
+        if (fa * fb > 0) throw new Error('Yêu cầu f(a)·f(b) < 0');
+        let steps = [], m = (a+b)/2, fm = f(m);
+        while ((b-a)/2 > tol && Math.abs(fm) > tol) {
+          steps.push(`a=${fmt(a,6)}, b=${fmt(b,6)}, m=${fmt(m,6)}, f(m)=${fmt(fm,6)}`);
+          if (fa * fm < 0) { b = m; } else { a = m; }
+          m = (a+b)/2; fm = f(m);
+        }
+        const out = `Nghiệm x ≈ ${fmt(m)}\n|f(x)| ≈ ${fmt(Math.abs(fm),6)}\n\nCác bước:\n` + steps.join('\n');
+        $('out-bis').textContent = out;
+        pushHistory('Bisection', `f(x) = ${$('f-bis').value}`, out);
+        // plot on [a,b]
+        plotFuncTo('chart-bis', f, a, b, m);
+      } catch (e) { $('out-bis').textContent = 'Lỗi: ' + e.message; }
+    };
+
+    $('run-new').onclick = () => {
+      try {
+        const f = compileFunc($('f-new').value);
+        let dfStr = $('df-new').value.trim();
+        if (!dfStr) dfStr = math.derivative($('f-new').value, 'x').toString();
+        const df = compileFunc(dfStr);
+        let x = parseFloat($('x0-new').value);
+        const tol = parseFloat($('tol-new').value);
+        const itMax = parseInt($('it-new').value);
+        let steps = [], ok=false;
+        for (let k=0;k<itMax;k++) {
+          const fx=f(x), dfx=df(x);
+          if (dfx === 0 || !isFinite(dfx)) throw new Error('f\'(x) bằng 0 hoặc không xác định.');
+          const xNew = x - fx/dfx;
+          steps.push(`k=${k}: x=${fmt(x,10)}, f=${fmt(fx,10)}, f'=${fmt(dfx,10)}, x_new=${fmt(xNew,10)}`);
+          if (Math.max(Math.abs(xNew-x), Math.abs(f(xNew))) < tol) { x=xNew; ok=true; break; }
+          x = xNew;
+        }
+        const out = `Nghiệm x ≈ ${fmt(x)}\n|f(x)| ≈ ${fmt(Math.abs(f(x)),6)}\n\nBước lặp:\n` + steps.join('\n');
+        $('out-new').textContent = out;
+        pushHistory('Newton', `f(x) = ${$('f-new').value}`, out);
+        plotFuncTo('chart-new', f, x-3, x+3, x);
+      } catch (e) { $('out-new').textContent = 'Lỗi: ' + e.message; }
+    };
+
+    $('run-sec').onclick = () => {
+      try {
+        const f = compileFunc($('f-sec').value);
+        let x0 = parseFloat($('x0-sec').value), x1 = parseFloat($('x1-sec').value);
+        const tol = parseFloat($('tol-sec').value);
+        let steps = [];
+        for (let k=0;k<100;k++) {
+          const f0=f(x0), f1=f(x1);
+          if (f1 === f0) throw new Error('f(x₁) = f(x₀), không thể tiếp tục.');
+          const x2 = x1 - f1*(x1-x0)/(f1-f0);
+          steps.push(`k=${k}: x0=${fmt(x0,10)}, x1=${fmt(x1,10)}, f0=${fmt(f0,10)}, f1=${fmt(f1,10)}, x2=${fmt(x2,10)}`);
+          if (Math.max(Math.abs(x2-x1), Math.abs(f(x2))) < tol) { x1 = x2; break; }
+          x0 = x1; x1 = x2;
+        }
+        const fx = f(x1);
+        const out = `Nghiệm x ≈ ${fmt(x1)}\n|f(x)| ≈ ${fmt(Math.abs(fx),6)}\n\nBước lặp:\n` + steps.join('\n');
+        $('out-sec').textContent = out;
+        pushHistory('Secant', `f(x) = ${$('f-sec').value}`, out);
+        plotFuncTo('chart-sec', f, x1-3, x1+3, x1);
+      } catch (e) { $('out-sec').textContent = 'Lỗi: ' + e.message; }
+    };
+
+    function plotFuncTo(canvasId, f, xMin, xMax, root=null, n=200) {
+      if (!isFinite(xMin) || !isFinite(xMax) || xMin === xMax) { xMin=-5; xMax=5; }
+      const xs = [], ys = [];
+      for (let i=0;i<n;i++) { const x = xMin + (xMax-xMin)*i/(n-1); xs.push(x); let y = f(x); ys.push(isFinite(y)? y : NaN); }
+      const data = { labels: xs, datasets: [
+        { label: 'f(x)', data: ys, pointRadius: 0, borderWidth: 2, tension: .2 },
+      ] };
+      if (root !== null && isFinite(root)) data.datasets.push({ type:'scatter', label:'Nghiệm', data:[{x: root, y: 0}], pointRadius: 5 });
+      ensureChart(canvasId, { type: 'line', data, options: { parsing:false, responsive:true, scales: { x: { type:'linear' } } } });
+    }
+
+    // ---------- Gauss ----------
+    $('rand-gauss').onclick = () => {
+      const A = [[2,1,-1],[-3,-1,2],[-2,1,2]]; const b=[8,-11,-3];
+      $('A-gauss').value = A.map(r=>r.join(' ')).join('\n');
+      $('b-gauss').value = b.join('\n');
+    };
+
+    $('run-gauss').onclick = () => {
+      try {
+        const A = $('A-gauss').value.trim().split('\n').map(r=>r.trim().split(/[ ,]+/).map(Number));
+        const b = $('b-gauss').value.trim().split('\n').map(Number);
+        const n = A.length; if (b.length !== n) throw new Error('Kích thước b không khớp.');
+        // Elimination with partial pivot
+        for (let i=0;i<n;i++) {
+          let p=i; for (let k=i+1;k<n;k++) if (Math.abs(A[k][i])>Math.abs(A[p][i])) p=k;
+          [A[i],A[p]]=[A[p],A[i]]; [b[i],b[p]]=[b[p],b[i]];
+          const piv=A[i][i]; if (piv===0) throw new Error('Ma trận suy biến tại hàng '+i);
+          for (let k=i+1;k<n;k++) { const m=A[k][i]/piv; for (let j=i;j<n;j++) A[k][j]-=m*A[i][j]; b[k]-=m*b[i]; }
+        }
+        // Back-substitution
+        const x = Array(n).fill(0);
+        for (let i=n-1;i>=0;i--) { let s=b[i]; for (let j=i+1;j<n;j++) s-=A[i][j]*x[j]; x[i]=s/A[i][i]; }
+        const out = 'Nghiệm: ['+ x.map(v=>fmt(v,6)).join(', ') + ']';
+        $('out-gauss').textContent = out;
+        pushHistory('Gauss', 'Giải hệ tuyến tính', out);
+      } catch (e) { $('out-gauss').textContent = 'Lỗi: ' + e.message; }
+    };
+
+    // ---------- Jacobi ----------
+    $('rand-jacobi').onclick = () => {
+      const n=4; const A=Array.from({length:n},()=>Array(n).fill(0)); const b=Array(n).fill(0);
+      for (let i=0;i<n;i++) for (let j=0;j<n;j++) A[i][j] = (i===j? 0: (Math.random()<.4?0: (Math.floor(Math.random()*5)-2)));
+      for (let i=0;i<n;i++) { let rowSum=0; for (let j=0;j<n;j++) if (i!==j) rowSum += Math.abs(A[i][j]); A[i][i]= rowSum + Math.floor(Math.random()*5)+1; }
+      for (let i=0;i<n;i++) b[i] = Math.floor(Math.random()*10)-5;
+      $('A-jacobi').value = A.map(r=>r.join(' ')).join('\n');
+      $('b-jacobi').value = b.join('\n');
+    };
+
+    $('run-jacobi').onclick = () => {
+      try {
+        const A = $('A-jacobi').value.trim().split('\n').map(r=>r.trim().split(/[ ,]+/).map(Number));
+        const b = $('b-jacobi').value.trim().split('\n').map(Number);
+        const n=A.length; if (b.length!==n) throw new Error('Kích thước b không khớp.');
+        const itMax=parseInt($('it-jacobi').value); const tol=parseFloat($('tol-jacobi').value);
+        let x = Array(n).fill(0); let steps=[];
+        for (let k=0;k<itMax;k++) {
+          const xNew = Array(n).fill(0);
+          for (let i=0;i<n;i++) {
+            let s = b[i];
+            for (let j=0;j<n;j++) if (j!==i) s -= A[i][j]*x[j];
+            xNew[i] = s / A[i][i];
+          }
+          const diff = Math.max(...xNew.map((v,i)=>Math.abs(v-x[i])));
+          steps.push(`k=${k}: x=[${xNew.map(v=>fmt(v,6)).join(', ')}], diff=${fmt(diff,6)}`);
+          x = [...xNew];
+          if (diff < tol) break;
+        }
+        const out = 'Nghiệm gần đúng: ['+ x.map(v=>fmt(v,6)).join(', ') +']\n\nBước lặp:\n' + steps.join('\n');
+        $('out-jacobi').textContent = out;
+        pushHistory('Jacobi', 'Giải hệ tuyến tính lặp', out);
+      } catch (e) { $('out-jacobi').textContent = 'Lỗi: ' + e.message; }
+    };
+
+    // ---------- Lagrange ----------
+    $('run-lag').onclick = () => {
+      try {
+        const pairs = $('pts-lag').value.trim().split('\n').map(line => line.split(',')).map(([x,y])=>[parseFloat(x), parseFloat(y)]);
+        const xs = pairs.map(p=>p[0]);
+        const ys = pairs.map(p=>p[1]);
+        if (xs.some(v=>!isFinite(v)) || ys.some(v=>!isFinite(v))) throw new Error('Điểm nhập không hợp lệ.');
+        // Build Lagrange function
+        const L = (x) => {
+          let s = 0; const n=xs.length;
+          for (let i=0;i<n;i++) {
+            let li = 1; for (let j=0;j<n;j++) if (i!==j) li *= (x - xs[j])/(xs[i]-xs[j]);
+            s += ys[i]*li;
+          }
+          return s;
+        };
+        const xq = parseFloat($('xq-lag').value);
+        const yq = L(xq);
+        const out = `P(xq) = ${fmt(yq)} tại xq = ${fmt(xq)}\nĐiểm sử dụng: ` + pairs.map(([x,y])=>`(${fmt(x,3)}, ${fmt(y,3)})`).join(', ');
+        $('out-lag').textContent = out;
+        pushHistory('Lagrange', 'Nội suy', out);
+        // plot range
+        const xmin = Math.min(...xs); const xmax = Math.max(...xs);
+        const pad = (xmax-xmin)||2; // tránh 0
+        const Xmin = xmin - pad*0.2; const Xmax = xmax + pad*0.2;
+        const n = parseInt($('samples-lag').value)||200;
+        const gridX = []; const gridY = [];
+        for (let i=0;i<n;i++) { const x = Xmin + (Xmax-Xmin)*i/(n-1); gridX.push(x); gridY.push(L(x)); }
+        ensureChart('chart-lag', {
+          type: 'line',
+          data: { labels: gridX, datasets: [
+            { label:'P(x)', data: gridY, pointRadius: 0, borderWidth: 2, tension: .2 },
+            { type:'scatter', label:'Điểm mẫu', data: pairs.map(([x,y])=>({x,y})), pointRadius: 5 }
+          ] },
+          options: { parsing:false, scales:{ x:{ type:'linear' } } }
+        });
+      } catch (e) { $('out-lag').textContent = 'Lỗi: ' + e.message; }
+    };
+
+    // init
+    renderHistory();
+  </script>
+</body>
+</html>
